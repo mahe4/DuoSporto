@@ -1,17 +1,38 @@
-# duosporto
+# DuoSporto 🦊
 
-A new Flutter project.
+Schritt für Schritt fitter – eine Fitness-App für Android im Stil einer
+Sprachlern-App. Fuchs Flitz begleitet dich durchs Training.
 
-## Getting Started
+- **Startet klein und steigert langsam:** wenige Übungen am Anfang, nach jeder
+  Einheit sagst du „zu leicht / passend / zu schwer“, und die App passt sich an.
+- **Richtet sich nach deinen Geräten:** Matte, Rudermaschine, Laufband,
+  Hanteln, Kettlebell, Band, Klimmzugstange, Springseil, Ergometer – oder ganz
+  ohne Geräte.
+- **Möglichst viele Muskelgruppen:** Kraftübungen werden so gewählt, dass sie
+  zusammen mit dem Ausdauerblock viel abdecken und über die Woche ausgleichen.
+- **Animierte Übungsbilder** zeigen den Bewegungsablauf.
+- **Motivation:** Streaks, Streak-Schutz, XP, Level, Abzeichen und
+  Erinnerungen an Sporttagen, an denen noch nichts passiert ist.
+- **Gewichtstracker** mit Verlauf, Ziel und BMI.
+- Alles bleibt auf dem Gerät – kein Konto, keine Werbung, kein Tracking.
 
-This project is a starting point for a Flutter application.
+## Installieren
 
-A few resources to get you started if this is your first Flutter project:
+Die signierte APK gibt es unter
+[Releases](https://github.com/mahe4/DuoSporto/releases). Für automatische
+Updates kann man das Repo z.B. in [Obtainium](https://github.com/ImranR98/Obtainium)
+eintragen.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Entwickeln
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter test
+flutter run
+```
+
+Wie Releases gebaut und signiert werden, steht in [RELEASING.md](RELEASING.md).
+
+## Lizenz
+
+[MIT](LICENSE)
