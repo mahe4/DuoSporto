@@ -312,6 +312,10 @@ class _WorkoutPlayerState extends State<WorkoutPlayer> {
             'Satz ${_step.set} von ${pe.sets}',
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textLight),
           ),
+        if (e.muscles.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          MuscleChips(muscles: e.muscles),
+        ],
         const SizedBox(height: 16),
         OutlinedCard(
           color: const Color(0xFFF7F7F7),

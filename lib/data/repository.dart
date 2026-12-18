@@ -80,6 +80,7 @@ class AppSnapshot {
     required this.unlocked,
     required this.stats,
     required this.lostStreak,
+    required this.weekMuscles,
   });
 
   final Profile profile;
@@ -100,6 +101,9 @@ class AppSnapshot {
 
   /// > 0, wenn beim Öffnen ein Streak verloren ging.
   final int lostStreak;
+
+  /// Wie oft jede Muskelgruppe in den letzten 7 Tagen (inkl. heute) dran war.
+  final Map<MuscleGroup, int> weekMuscles;
 
   bool get isTrainingDay => days.isTrainingDay(today);
   int get userLevel => Xp.levelFor(profile.xp);
@@ -251,6 +255,11 @@ class Repository {
         equipment: equipment,
         levels: levels,
         date: today,
+        // Nur Tage vor heute: so bleibt die heutige Einheit stabil.
+        recentMuscles: await muscleCounts(
+          today.subtract(const Duration(days: 7)),
+          today.subtract(const Duration(days: 1)),
+        ),
       ),
       doneToday: workoutDays.contains(today),
       sessions: sessions,
@@ -260,7 +269,42 @@ class Repository {
       unlocked: unlocked,
       stats: await _stats(p, weights),
       lostStreak: reconcile.lost,
+      weekMuscles: await muscleCounts(
+        today.subtract(const Duration(days: 6)),
+        today,
+      ),
     );
+  }
+
+  /// Zählt je Muskelgruppe, in wie vielen Einheiten zwischen [from] und
+  /// [to] (jeweils einschließlich) sie im Hauptteil trainiert wurde.
+  Future<Map<MuscleGroup, int>> muscleCounts(DateTime from, DateTime to) async {
+    final sessions = await (db.select(db.workoutSessions)
+          ..where((t) => t.day.isBetweenValues(dateOnly(from), dateOnly(to))))
+        .get();
+    if (sessions.isEmpty) return {};
+    final ids = sessions.map((s) => s.id).toList();
+    final rows = await (db.select(db.sessionExercises)
+          ..where(
+            (t) =>
+                t.sessionId.isIn(ids) &
+                t.completed.equals(true) &
+                t.role.equals(ExerciseRole.main.name),
+          ))
+        .get();
+    final perSession = <int, Set<MuscleGroup>>{};
+    for (final r in rows) {
+      final ex = exercisesById[r.exerciseId];
+      if (ex == null) continue;
+      perSession.putIfAbsent(r.sessionId, () => {}).addAll(ex.muscles);
+    }
+    final counts = <MuscleGroup, int>{};
+    for (final set in perSession.values) {
+      for (final m in set) {
+        counts[m] = (counts[m] ?? 0) + 1;
+      }
+    }
+    return counts;
   }
 
   Future<Stats> _stats(Profile p, List<WeightEntry> weights) async {

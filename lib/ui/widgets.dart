@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/exercise_catalog.dart';
 import '../domain/mascot.dart';
 import '../domain/streak.dart';
 import 'theme.dart';
@@ -469,4 +470,34 @@ void showAchievementSnack(BuildContext context, String text) {
       behavior: SnackBarBehavior.floating,
     ),
   );
+}
+
+/// Muskelgruppen als kleine Etiketten.
+class MuscleChips extends StatelessWidget {
+  const MuscleChips({super.key, required this.muscles, this.color = AppColors.purpleDark});
+  final Iterable<MuscleGroup> muscles;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final sorted = muscles.toList()..sort((a, b) => a.index.compareTo(b.index));
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final m in sorted)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              m.label,
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: color),
+            ),
+          ),
+      ],
+    );
+  }
 }

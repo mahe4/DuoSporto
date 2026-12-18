@@ -140,4 +140,54 @@ void main() {
     expect(Xp.levelFor(150), 3);
     expect(Xp.progressInLevel(100), closeTo(0.5, 0.001));
   });
+
+  group('Muskelgruppen', () {
+    final gen = WorkoutGenerator();
+    final start = Progression.initialLevels(FitnessStart.einsteiger);
+    List<DateTime> days() =>
+        [for (var i = 0; i < 60; i++) DateTime(2026, 1, 1).add(Duration(days: i))];
+
+    test('jede Haupt- und Ausdauerübung hat Muskelgruppen', () {
+      for (final e in exerciseCatalog.where((e) => e.roles.contains(ExerciseRole.main))) {
+        expect(e.muscles, isNotEmpty, reason: e.id);
+      }
+    });
+
+    test('Ausdauer bleibt eigener Block, zählt aber zur Abdeckung', () {
+      for (final d in days()) {
+        final w = gen.generate(equipment: {Equipment.matte, Equipment.rudermaschine}, levels: start, date: d);
+        expect(w.main.first.exercise.category, ExerciseCategory.cardio);
+        expect(w.main.skip(1).every((p) => p.exercise.isStrength), isTrue);
+        final row = w.main.first.exercise.muscles;
+        expect(w.coveredMuscles.containsAll(row), isTrue);
+        // Jede Kraftübung bringt mindestens eine neue Gruppe dazu.
+        final seen = {...row};
+        for (final p in w.main.skip(1)) {
+          expect(p.exercise.muscles.difference(seen), isNotEmpty, reason: '${d.day}.${d.month}: ${p.exercise.id}');
+          seen.addAll(p.exercise.muscles);
+        }
+      }
+    });
+
+    test('Rudern + 2 Kraftübungen decken viele Gruppen ab', () {
+      for (final d in days()) {
+        final w = gen.generate(equipment: {Equipment.matte, Equipment.rudermaschine}, levels: start, date: d);
+        expect(w.coveredMuscles.length, greaterThanOrEqualTo(7), reason: w.main.map((p) => p.exercise.id).join(','));
+      }
+    });
+
+    test('lange nicht trainierte Gruppen werden bevorzugt', () {
+      int hits(Map<MuscleGroup, int> recent) => days().where((d) {
+        final w = gen.generate(equipment: {Equipment.matte, Equipment.rudermaschine}, levels: start, date: d, recentMuscles: recent);
+        return w.coveredMuscles.contains(MuscleGroup.seitlicherRumpf) ||
+            w.coveredMuscles.contains(MuscleGroup.waden);
+      }).length;
+      final neutral = hits({});
+      final pushed = hits({
+        for (final m in MuscleGroup.values)
+          if (m != MuscleGroup.seitlicherRumpf && m != MuscleGroup.waden) m: 5,
+      });
+      expect(pushed, greaterThan(neutral));
+    });
+  });
 }

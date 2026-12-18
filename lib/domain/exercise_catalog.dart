@@ -18,6 +18,22 @@ enum ExerciseCategory {
   static const trainable = [cardio, oberkoerper, unterkoerper, core];
 }
 
+enum MuscleGroup {
+  brust('Brust'),
+  obererRuecken('Oberer Rücken'),
+  untererRuecken('Unterer Rücken'),
+  schultern('Schultern'),
+  arme('Arme'),
+  bauch('Bauch'),
+  seitlicherRumpf('Seitlicher Rumpf'),
+  oberschenkelVorne('Oberschenkel'),
+  poBeinrueckseite('Po & Beinrückseite'),
+  waden('Waden');
+
+  const MuscleGroup(this.label);
+  final String label;
+}
+
 enum Metric {
   reps('Wdh.'),
   seconds('Sek.'),
@@ -42,6 +58,7 @@ class Exercise {
     required this.base,
     required this.description,
     this.equipment = const {},
+    this.muscles = const {},
     this.family,
     this.minLevel = 1,
     this.growth = 0.1,
@@ -62,6 +79,9 @@ class Exercise {
   /// Alle hier genannten Geräte werden benötigt.
   final Set<Equipment> equipment;
 
+  /// Hauptsächlich beanspruchte Muskelgruppen (leer bei Aufwärmen/Dehnen).
+  final Set<MuscleGroup> muscles;
+
   /// Übungen derselben Familie bilden eine Progressionskette;
   /// es wird jeweils die schwerste freigeschaltete Variante gewählt.
   final String? family;
@@ -78,6 +98,10 @@ class Exercise {
   String get familyKey => family ?? id;
 
   bool isAvailableWith(Set<Equipment> owned) => owned.containsAll(equipment);
+
+  bool get isStrength =>
+      category != ExerciseCategory.cardio &&
+      category != ExerciseCategory.mobilitaet;
 }
 
 const _mat = {Equipment.matte};
@@ -131,6 +155,7 @@ const List<Exercise> exerciseCatalog = [
   // ---------------- Ausdauer ----------------
   Exercise(
     id: 'hampelmann',
+    muscles: {MuscleGroup.waden, MuscleGroup.schultern, MuscleGroup.oberschenkelVorne},
     name: 'Hampelmänner',
     category: ExerciseCategory.cardio,
     family: 'hampelmann',
@@ -140,6 +165,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'knieheben',
+    muscles: {MuscleGroup.oberschenkelVorne, MuscleGroup.bauch},
     name: 'Knieheben im Stand',
     category: ExerciseCategory.cardio,
     family: 'knieheben',
@@ -149,6 +175,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'burpee',
+    muscles: {MuscleGroup.brust, MuscleGroup.arme, MuscleGroup.oberschenkelVorne, MuscleGroup.bauch},
     name: 'Burpees',
     category: ExerciseCategory.cardio,
     family: 'hampelmann',
@@ -159,6 +186,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'rudern_locker',
+    muscles: {MuscleGroup.obererRuecken, MuscleGroup.arme, MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite, MuscleGroup.bauch},
     name: 'Rudern – ruhiges Tempo',
     category: ExerciseCategory.cardio,
     family: 'rudern',
@@ -170,6 +198,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'rudern_intervall',
+    muscles: {MuscleGroup.obererRuecken, MuscleGroup.arme, MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite, MuscleGroup.bauch},
     name: 'Rudern – Wechseltempo',
     category: ExerciseCategory.cardio,
     family: 'rudern',
@@ -182,6 +211,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'rudern_distanz',
+    muscles: {MuscleGroup.obererRuecken, MuscleGroup.arme, MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite, MuscleGroup.bauch},
     name: 'Rudern – Distanzziel',
     category: ExerciseCategory.cardio,
     family: 'rudern',
@@ -195,6 +225,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'seilspringen',
+    muscles: {MuscleGroup.waden, MuscleGroup.schultern, MuscleGroup.oberschenkelVorne},
     name: 'Seilspringen',
     category: ExerciseCategory.cardio,
     family: 'seil',
@@ -206,6 +237,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'radfahren',
+    muscles: {MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite, MuscleGroup.waden},
     name: 'Radfahren',
     category: ExerciseCategory.cardio,
     family: 'rad',
@@ -217,6 +249,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'laufband_gehen',
+    muscles: {MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite, MuscleGroup.waden},
     name: 'Zügiges Gehen',
     category: ExerciseCategory.cardio,
     family: 'laufband',
@@ -228,6 +261,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'laufband_joggen',
+    muscles: {MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite, MuscleGroup.waden},
     name: 'Lockeres Joggen',
     category: ExerciseCategory.cardio,
     family: 'laufband',
@@ -242,6 +276,7 @@ const List<Exercise> exerciseCatalog = [
   // ---------------- Oberkörper ----------------
   Exercise(
     id: 'wand_liegestuetz',
+    muscles: {MuscleGroup.brust, MuscleGroup.schultern, MuscleGroup.arme},
     name: 'Wand-Liegestütz',
     category: ExerciseCategory.oberkoerper,
     family: 'liegestuetz',
@@ -251,6 +286,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'knie_liegestuetz',
+    muscles: {MuscleGroup.brust, MuscleGroup.schultern, MuscleGroup.arme},
     name: 'Knie-Liegestütz',
     category: ExerciseCategory.oberkoerper,
     family: 'liegestuetz',
@@ -261,6 +297,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'liegestuetz',
+    muscles: {MuscleGroup.brust, MuscleGroup.schultern, MuscleGroup.arme, MuscleGroup.bauch},
     name: 'Liegestütz',
     category: ExerciseCategory.oberkoerper,
     family: 'liegestuetz',
@@ -271,6 +308,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'liegestuetz_erhoeht',
+    muscles: {MuscleGroup.brust, MuscleGroup.schultern, MuscleGroup.arme, MuscleGroup.bauch},
     name: 'Liegestütz mit erhöhten Füßen',
     category: ExerciseCategory.oberkoerper,
     family: 'liegestuetz',
@@ -281,6 +319,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'dips_stuhl',
+    muscles: {MuscleGroup.arme, MuscleGroup.schultern, MuscleGroup.brust},
     name: 'Trizeps-Dips am Stuhl',
     category: ExerciseCategory.oberkoerper,
     family: 'dips',
@@ -291,6 +330,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'superman',
+    muscles: {MuscleGroup.untererRuecken, MuscleGroup.obererRuecken, MuscleGroup.poBeinrueckseite},
     name: 'Superman',
     category: ExerciseCategory.oberkoerper,
     family: 'ruecken',
@@ -301,6 +341,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'schwimmer',
+    muscles: {MuscleGroup.obererRuecken, MuscleGroup.untererRuecken, MuscleGroup.schultern},
     name: 'Rückenschwimmer',
     category: ExerciseCategory.oberkoerper,
     family: 'ruecken',
@@ -312,6 +353,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'hantel_rudern',
+    muscles: {MuscleGroup.obererRuecken, MuscleGroup.arme},
     name: 'Vorgebeugtes Rudern (Hanteln)',
     category: ExerciseCategory.oberkoerper,
     family: 'hantel_rudern',
@@ -323,6 +365,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'schulterdruecken',
+    muscles: {MuscleGroup.schultern, MuscleGroup.arme},
     name: 'Schulterdrücken (Hanteln)',
     category: ExerciseCategory.oberkoerper,
     family: 'schulterdruecken',
@@ -334,6 +377,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'band_rudern',
+    muscles: {MuscleGroup.obererRuecken, MuscleGroup.arme},
     name: 'Rudern mit Band',
     category: ExerciseCategory.oberkoerper,
     family: 'band_rudern',
@@ -345,6 +389,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'band_pullapart',
+    muscles: {MuscleGroup.obererRuecken, MuscleGroup.schultern},
     name: 'Band auseinanderziehen',
     category: ExerciseCategory.oberkoerper,
     family: 'band_pullapart',
@@ -356,6 +401,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'haengen',
+    muscles: {MuscleGroup.obererRuecken, MuscleGroup.arme},
     name: 'Hängen an der Stange',
     category: ExerciseCategory.oberkoerper,
     family: 'klimmzug',
@@ -367,6 +413,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'negative_klimmzuege',
+    muscles: {MuscleGroup.obererRuecken, MuscleGroup.arme},
     name: 'Negative Klimmzüge',
     category: ExerciseCategory.oberkoerper,
     family: 'klimmzug',
@@ -379,6 +426,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'klimmzuege',
+    muscles: {MuscleGroup.obererRuecken, MuscleGroup.arme},
     name: 'Klimmzüge',
     category: ExerciseCategory.oberkoerper,
     family: 'klimmzug',
@@ -393,6 +441,7 @@ const List<Exercise> exerciseCatalog = [
   // ---------------- Beine & Po ----------------
   Exercise(
     id: 'kniebeuge_stuhl',
+    muscles: {MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite},
     name: 'Kniebeuge zum Stuhl',
     category: ExerciseCategory.unterkoerper,
     family: 'kniebeuge',
@@ -402,6 +451,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'kniebeuge',
+    muscles: {MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite},
     name: 'Kniebeuge',
     category: ExerciseCategory.unterkoerper,
     family: 'kniebeuge',
@@ -412,6 +462,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'sprungkniebeuge',
+    muscles: {MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite, MuscleGroup.waden},
     name: 'Sprungkniebeuge',
     category: ExerciseCategory.unterkoerper,
     family: 'kniebeuge',
@@ -422,6 +473,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'ausfallschritt_rueck',
+    muscles: {MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite},
     name: 'Ausfallschritt rückwärts',
     category: ExerciseCategory.unterkoerper,
     family: 'ausfallschritt',
@@ -433,6 +485,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'ausfallschritt_gehend',
+    muscles: {MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite},
     name: 'Ausfallschritte gehend',
     category: ExerciseCategory.unterkoerper,
     family: 'ausfallschritt',
@@ -444,6 +497,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'glute_bridge',
+    muscles: {MuscleGroup.poBeinrueckseite, MuscleGroup.untererRuecken},
     name: 'Beckenheben',
     category: ExerciseCategory.unterkoerper,
     family: 'bridge',
@@ -454,6 +508,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'single_leg_bridge',
+    muscles: {MuscleGroup.poBeinrueckseite, MuscleGroup.untererRuecken},
     name: 'Einbeiniges Beckenheben',
     category: ExerciseCategory.unterkoerper,
     family: 'bridge',
@@ -466,6 +521,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'wandsitzen',
+    muscles: {MuscleGroup.oberschenkelVorne},
     name: 'Wandsitzen',
     category: ExerciseCategory.unterkoerper,
     family: 'wandsitzen',
@@ -476,6 +532,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'wadenheben',
+    muscles: {MuscleGroup.waden},
     name: 'Wadenheben',
     category: ExerciseCategory.unterkoerper,
     family: 'waden',
@@ -485,6 +542,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'goblet_squat',
+    muscles: {MuscleGroup.oberschenkelVorne, MuscleGroup.poBeinrueckseite, MuscleGroup.bauch},
     name: 'Goblet Squat',
     category: ExerciseCategory.unterkoerper,
     family: 'goblet',
@@ -496,6 +554,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'kettlebell_swing',
+    muscles: {MuscleGroup.poBeinrueckseite, MuscleGroup.untererRuecken, MuscleGroup.schultern},
     name: 'Kettlebell Swing',
     category: ExerciseCategory.unterkoerper,
     family: 'swing',
@@ -508,6 +567,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'kreuzheben_hanteln',
+    muscles: {MuscleGroup.poBeinrueckseite, MuscleGroup.untererRuecken},
     name: 'Rumänisches Kreuzheben (Hanteln)',
     category: ExerciseCategory.unterkoerper,
     family: 'kreuzheben',
@@ -521,6 +581,7 @@ const List<Exercise> exerciseCatalog = [
   // ---------------- Rumpf ----------------
   Exercise(
     id: 'knie_plank',
+    muscles: {MuscleGroup.bauch, MuscleGroup.schultern},
     name: 'Unterarmstütz auf Knien',
     category: ExerciseCategory.core,
     family: 'plank',
@@ -530,6 +591,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'plank',
+    muscles: {MuscleGroup.bauch, MuscleGroup.schultern},
     name: 'Unterarmstütz (Plank)',
     category: ExerciseCategory.core,
     family: 'plank',
@@ -540,6 +602,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'plank_schulter',
+    muscles: {MuscleGroup.bauch, MuscleGroup.seitlicherRumpf, MuscleGroup.schultern},
     name: 'Plank mit Schulterklopfen',
     category: ExerciseCategory.core,
     family: 'plank',
@@ -550,6 +613,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'seitstuetz',
+    muscles: {MuscleGroup.seitlicherRumpf},
     name: 'Seitstütz',
     category: ExerciseCategory.core,
     family: 'seitstuetz',
@@ -561,6 +625,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'crunch',
+    muscles: {MuscleGroup.bauch},
     name: 'Crunches',
     category: ExerciseCategory.core,
     family: 'crunch',
@@ -571,6 +636,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'dead_bug',
+    muscles: {MuscleGroup.bauch},
     name: 'Dead Bug',
     category: ExerciseCategory.core,
     family: 'deadbug',
@@ -583,6 +649,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'bird_dog',
+    muscles: {MuscleGroup.untererRuecken, MuscleGroup.bauch, MuscleGroup.poBeinrueckseite},
     name: 'Bird Dog',
     category: ExerciseCategory.core,
     family: 'birddog',
@@ -594,6 +661,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'bergsteiger',
+    muscles: {MuscleGroup.bauch, MuscleGroup.schultern, MuscleGroup.oberschenkelVorne},
     name: 'Bergsteiger',
     category: ExerciseCategory.core,
     family: 'bergsteiger',
@@ -604,6 +672,7 @@ const List<Exercise> exerciseCatalog = [
   ),
   Exercise(
     id: 'beinheben',
+    muscles: {MuscleGroup.bauch},
     name: 'Beinheben',
     category: ExerciseCategory.core,
     family: 'beinheben',

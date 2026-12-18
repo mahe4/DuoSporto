@@ -255,6 +255,16 @@ class _WorkoutCard extends StatelessWidget {
                 ],
               ),
             ),
+          if (workout.coveredMuscles.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.only(top: 14, bottom: 8),
+              child: Text(
+                'Heute dabei',
+                style: TextStyle(fontWeight: FontWeight.w800, color: AppColors.textLight),
+              ),
+            ),
+            MuscleChips(muscles: workout.coveredMuscles),
+          ],
         ],
       ),
     );

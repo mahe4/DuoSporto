@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/repository.dart';
 import '../../domain/achievements.dart';
+import '../../domain/exercise_catalog.dart';
 import '../../domain/xp.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
@@ -46,6 +47,15 @@ class ProgressScreen extends StatelessWidget {
               _Stat('🔁', '${st.totalReps}', 'Wiederholungen'),
             ],
           ),
+          const SizedBox(height: 24),
+          Text('Muskelgruppen (7 Tage)', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 4),
+          const Text(
+            'Wie oft jede Gruppe zuletzt trainiert wurde, Ausdauer inklusive.',
+            style: TextStyle(color: AppColors.textLight),
+          ),
+          const SizedBox(height: 10),
+          _MuscleWeek(counts: snap.weekMuscles),
           const SizedBox(height: 24),
           Text('Letzte 5 Wochen', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 10),
@@ -221,6 +231,53 @@ class _Calendar extends StatelessWidget {
         border: d == snap.today ? Border.all(color: AppColors.orange, width: 2) : null,
       ),
       child: Text('${d.day}', style: TextStyle(fontWeight: FontWeight.w800, color: fg)),
+    );
+  }
+}
+
+class _MuscleWeek extends StatelessWidget {
+  const _MuscleWeek({required this.counts});
+  final Map<MuscleGroup, int> counts;
+
+  @override
+  Widget build(BuildContext context) {
+    final most = counts.values.fold<int>(1, (a, b) => b > a ? b : a);
+    return OutlinedCard(
+      child: Column(
+        children: [
+          for (final m in MuscleGroup.values)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 140,
+                    child: Text(m.label, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  ),
+                  Expanded(
+                    child: FatProgressBar(
+                      value: (counts[m] ?? 0) == 0 ? 0 : (counts[m]! / most),
+                      height: 12,
+                      color: (counts[m] ?? 0) == 0 ? AppColors.grey : AppColors.purple,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  SizedBox(
+                    width: 28,
+                    child: Text(
+                      '${counts[m] ?? 0}×',
+                      textAlign: TextAlign.right,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: (counts[m] ?? 0) == 0 ? AppColors.greyDark : AppColors.purpleDark,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
