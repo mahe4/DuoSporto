@@ -93,6 +93,25 @@ class Progression {
     }
   }
 
+  /// Tempo-/Steigungsvorgabe für Laufband-Übungen, sonst null.
+  /// Steigt langsam mit dem Ausdauer-Level.
+  static String? intensityHint(Exercise e, double level) {
+    String kmh(double v) =>
+        '${((v * 2).round() / 2).toStringAsFixed(1).replaceAll('.', ',')} km/h';
+    final steps = max(0.0, level - e.minLevel);
+    switch (e.id) {
+      case 'laufband_gehen':
+        final speed = min(6.5, 5.0 + 0.15 * steps);
+        final incline = min(8, 1 + (steps / 2).floor());
+        return '${kmh(speed)} · $incline % Steigung';
+      case 'laufband_joggen':
+        final speed = min(10.0, 7.0 + 0.25 * steps);
+        return '${kmh(speed)} · 1 % Steigung';
+      default:
+        return null;
+    }
+  }
+
   /// Anzahl Sätze für Kraftübungen.
   static int setsFor(double averageLevel) {
     if (averageLevel < 6) return 1;

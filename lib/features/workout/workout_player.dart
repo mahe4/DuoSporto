@@ -312,6 +312,23 @@ class _WorkoutPlayerState extends State<WorkoutPlayer> {
             'Satz ${_step.set} von ${pe.sets}',
             style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textLight),
           ),
+        if (pe.hint != null) ...[
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              const Text('🏃', style: TextStyle(fontSize: 22)),
+              const SizedBox(width: 8),
+              Text(
+                pe.hint!,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.blue,
+                ),
+              ),
+            ],
+          ),
+        ],
         if (e.muscles.isNotEmpty) ...[
           const SizedBox(height: 10),
           MuscleChips(muscles: e.muscles),

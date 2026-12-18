@@ -10,9 +10,13 @@ class PlannedExercise {
     required this.role,
     required this.volume,
     required this.sets,
+    this.hint,
   });
 
   final Exercise exercise;
+
+  /// Zusätzliche Vorgabe, z.B. Laufband-Tempo und Steigung.
+  final String? hint;
   final ExerciseRole role;
   final num volume;
   final int sets;
@@ -115,6 +119,7 @@ class WorkoutGenerator {
         role: ExerciseRole.main,
         volume: Progression.volumeFor(e, level),
         sets: isCardio || e.metric == Metric.minutes ? 1 : sets,
+        hint: Progression.intensityHint(e, level),
       );
     }
 

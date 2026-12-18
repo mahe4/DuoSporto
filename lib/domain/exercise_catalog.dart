@@ -120,6 +120,17 @@ const List<Exercise> exerciseCatalog = [
     description: 'Locker auf der Stelle gehen, Arme mitschwingen, Knie leicht anheben.',
   ),
   Exercise(
+    id: 'laufband_einlaufen',
+    name: 'Lockeres Gehen (Laufband)',
+    category: ExerciseCategory.mobilitaet,
+    metric: Metric.minutes,
+    base: 3,
+    growth: 0,
+    equipment: {Equipment.laufband},
+    roles: {ExerciseRole.warmup},
+    description: 'Gemütlich gehen, in deinem Wohlfühltempo. Ohne Steigung.',
+  ),
+  Exercise(
     id: 'armkreisen',
     name: 'Armkreisen',
     category: ExerciseCategory.mobilitaet,
@@ -257,7 +268,7 @@ const List<Exercise> exerciseCatalog = [
     base: 8,
     equipment: {Equipment.laufband},
     weight: 3,
-    description: 'Zügig gehen, gern mit leichter Steigung.',
+    description: 'Zügig gehen, so dass du noch reden, aber nicht mehr singen könntest. Tempo und Steigung sind ein Richtwert – passe sie an, wenn es sich falsch anfühlt.',
   ),
   Exercise(
     id: 'laufband_joggen',
@@ -270,7 +281,7 @@ const List<Exercise> exerciseCatalog = [
     minLevel: 6,
     equipment: {Equipment.laufband},
     weight: 3,
-    description: 'Ganz lockeres Tempo – lieber langsamer als zu schnell.',
+    description: 'Ganz lockeres Tempo – lieber langsamer als zu schnell. Das Tempo ist ein Richtwert: Du solltest dich noch unterhalten können.',
   ),
 
   // ---------------- Oberkörper ----------------

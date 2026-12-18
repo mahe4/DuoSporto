@@ -190,4 +190,20 @@ void main() {
       expect(pushed, greaterThan(neutral));
     });
   });
+
+  test('Laufband: Tempo steigt mit dem Level, lockeres Gehen ohne Vorgabe', () {
+    final gehen = exercisesById['laufband_gehen']!;
+    expect(Progression.intensityHint(gehen, 1), '5,0 km/h · 1 % Steigung');
+    expect(Progression.intensityHint(gehen, 9), '6,0 km/h · 5 % Steigung');
+    expect(Progression.intensityHint(gehen, 30), '6,5 km/h · 8 % Steigung');
+    expect(Progression.intensityHint(exercisesById['laufband_joggen']!, 10), '8,0 km/h · 1 % Steigung');
+    expect(Progression.intensityHint(exercisesById['laufband_einlaufen']!, 10), isNull);
+    final w = WorkoutGenerator().generate(
+      equipment: {Equipment.laufband},
+      levels: Progression.initialLevels(FitnessStart.einsteiger),
+      date: DateTime(2026, 12, 18),
+    );
+    expect(w.main.first.exercise.id, 'laufband_gehen');
+    expect(w.main.first.hint, isNotNull);
+  });
 }

@@ -243,9 +243,23 @@ class _WorkoutCard extends StatelessWidget {
                   _RoleDot(role: pe.role),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(
-                      pe.exercise.name,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          pe.exercise.name,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        if (pe.hint != null)
+                          Text(
+                            pe.hint!,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.blue,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   Text(
