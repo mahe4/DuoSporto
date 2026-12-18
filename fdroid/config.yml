@@ -1,0 +1,17 @@
+# Konfiguration der eigenen F-Droid-Paketquelle (fdroidserver).
+# Wird im Release-Workflow verwendet; Schlüssel und Passwort kommen aus Secrets.
+repo_url: https://mahe4.github.io/DuoSporto/fdroid/repo
+repo_name: DuoSporto
+repo_icon: icon.png
+repo_description: >-
+  Paketquelle für DuoSporto. Die App wird in GitHub Actions aus
+  https://github.com/mahe4/DuoSporto gebaut und signiert.
+
+archive_older: 0
+
+keystore: fdroid-repo.jks
+repo_keyalias: fdroidrepo
+keystorepass:
+  env: FDROID_KEYSTORE_PASSWORD
+keypass:
+  env: FDROID_KEYSTORE_PASSWORD

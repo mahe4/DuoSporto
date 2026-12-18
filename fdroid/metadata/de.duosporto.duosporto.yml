@@ -1,0 +1,31 @@
+Categories:
+  - Sports & Health
+License: MIT
+AuthorName: mahe4
+SourceCode: https://github.com/mahe4/DuoSporto
+IssueTracker: https://github.com/mahe4/DuoSporto/issues
+Changelog: https://github.com/mahe4/DuoSporto/releases
+
+Name: DuoSporto
+Summary: Schritt für Schritt fitter – mit Fuchs Flitz
+Description: |-
+  DuoSporto ist eine Fitness-App im Stil einer Sprachlern-App. Sie startet mit
+  wenigen Übungen und steigert dich langsam.
+
+  * Nach jeder Einheit sagst du „zu leicht“, „passend“ oder „zu schwer“ – die
+    App passt das nächste Training an.
+  * Die Übungen richten sich nach deinen Geräten: Matte, Rudermaschine,
+    Laufband, Hanteln, Kettlebell, Band, Klimmzugstange, Springseil, Ergometer
+    oder ganz ohne Geräte.
+  * Kraftübungen werden so gewählt, dass möglichst viele Muskelgruppen
+    drankommen.
+  * Animierte Bilder zeigen den Bewegungsablauf jeder Übung.
+  * Streaks, Streak-Schutz, XP, Level und Abzeichen halten dich bei der Stange.
+  * Erinnerungen an Sporttagen, an denen du noch nicht trainiert hast.
+  * Gewichtstracker mit Verlauf, Ziel und BMI.
+
+  Alles bleibt auf dem Gerät: kein Konto, keine Werbung, kein Tracking, kein
+  Internetzugriff.
+
+AutoUpdateMode: None
+UpdateCheckMode: None

@@ -1,4 +1,5 @@
-# Baut eine signierte APK und veröffentlicht sie als GitHub-Release.
+# Baut signierte APKs (eine pro Prozessortyp), veröffentlicht sie als
+# GitHub-Release und aktualisiert die F-Droid-Paketquelle auf GitHub Pages.
 # Auslösen: Tag pushen (git tag v1.2.0 && git push origin v1.2.0)
 #           oder unter „Actions → Release → Run workflow“ eine Version eingeben.
 name: Release
@@ -65,24 +66,30 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-keystore.jks"
           echo "DUOSPORTO_KEYSTORE_PATH=$RUNNER_TEMP/upload-keystore.jks" >> "$GITHUB_ENV"
 
-      - name: APK bauen
+      - name: APKs bauen
         env:
           DUOSPORTO_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           DUOSPORTO_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           DUOSPORTO_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          V: ${{ steps.v.outputs.version }}
         run: |
-          flutter build apk --release \
-            --build-name "${{ steps.v.outputs.version }}" \
+          flutter build apk --release --split-per-abi \
+            --build-name "$V" \
             --build-number "${{ steps.v.outputs.code }}"
-          OUT="DuoSporto-v${{ steps.v.outputs.version }}.apk"
-          mv build/app/outputs/flutter-apk/app-release.apk "$OUT"
-          sha256sum "$OUT" > "$OUT.sha256"
-          echo "APK=$OUT" >> "$GITHUB_ENV"
+          mkdir -p dist
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            mv "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/DuoSporto-v$V-$abi.apk"
+          done
+          (cd dist && sha256sum *.apk > SHA256SUMS)
+          cat dist/SHA256SUMS
 
       - name: Signatur prüfen
         run: |
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          "$APKSIGNER" verify --print-certs "$APK" | grep -E "SHA-256|DN"
+          for apk in dist/*.apk; do
+            echo "$apk"
+            "$APKSIGNER" verify --print-certs "$apk" | grep -E "SHA-256"
+          done
 
       - name: Signierschlüssel entfernen
         if: always()
@@ -94,6 +101,77 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: DuoSporto ${{ steps.v.outputs.version }}
           generate_release_notes: true
+          body: |
+            **Welche APK?** Fast alle aktuellen Handys: `arm64-v8a`. Ältere 32-Bit-Handys: `armeabi-v7a`. Emulatoren/PCs: `x86_64`.
+            Automatische Updates per F-Droid: https://mahe4.github.io/DuoSporto/
           files: |
-            ${{ env.APK }}
-            ${{ env.APK }}.sha256
+            dist/*.apk
+            dist/SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: dist/*.apk
+          retention-days: 7
+
+  fdroid:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: fdroid/repo
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Werkzeuge installieren
+        run: |
+          pip install fdroidserver
+          sudo apt-get install -y qrencode
+
+      - name: Katalog bauen und signieren
+        env:
+          FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
+          FDROID_KEYSTORE_PASSWORD: ${{ secrets.FDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$FDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Secret FDROID_KEYSTORE_BASE64 fehlt – siehe RELEASING.md"; exit 1
+          fi
+          cd fdroid
+          echo "$FDROID_KEYSTORE_BASE64" | base64 -d > fdroid-repo.jks
+          chmod 600 config.yml fdroid-repo.jks
+          fdroid update
+          FP=$(keytool -list -v -keystore fdroid-repo.jks -storepass "$FDROID_KEYSTORE_PASSWORD" -alias fdroidrepo \
+            | grep -m1 'SHA256:' | sed 's/.*SHA256: *//; s/://g')
+          rm -f fdroid-repo.jks
+          echo "FP=$FP" >> "$GITHUB_ENV"
+
+      - name: Webseite zusammenstellen
+        run: |
+          mkdir -p _site/fdroid
+          cp -r fdroid/repo _site/fdroid/repo
+          URL="https://mahe4.github.io/DuoSporto/fdroid/repo?fingerprint=$FP"
+          qrencode -t SVG -m 2 -s 8 -o _site/qr.svg "$URL"
+          cp fdroid/icon.png _site/icon.png
+          sed -e "s|@URL@|$URL|g" -e "s|@FP@|$FP|g" \
+              -e "s|@HOST@|mahe4.github.io/DuoSporto/fdroid/repo?fingerprint=$FP|g" \
+              fdroid/landing.html > _site/index.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# F-Droid-Paketquelle: nur Konfiguration ist im Repo
+/fdroid/repo/
+/fdroid/archive/
+/fdroid/tmp/
+/fdroid/*.jks
+/fdroid/keystore.p12
