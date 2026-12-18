@@ -11,6 +11,8 @@ import '../../state/app_state.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import '../workout/workout_player.dart';
+import '../../ui/exercise_art/figure.dart';
+import '../../ui/exercise_art/poses.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key, required this.snap});
@@ -241,7 +243,12 @@ class _WorkoutCard extends StatelessWidget {
               child: Row(
                 children: [
                   _RoleDot(role: pe.role),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 6),
+                  if (exerciseArt[pe.exercise.id] case final art?)
+                    ExerciseIllustration(art: art, size: 44, animate: false)
+                  else
+                    const SizedBox(width: 44),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

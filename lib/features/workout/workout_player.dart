@@ -9,6 +9,8 @@ import '../../domain/workout_generator.dart';
 import '../../ui/theme.dart';
 import '../../ui/widgets.dart';
 import 'finish_screens.dart';
+import '../../ui/exercise_art/figure.dart';
+import '../../ui/exercise_art/poses.dart';
 
 class _Step {
   const _Step(this.exerciseIndex, this.set, {this.rest = false});
@@ -332,6 +334,10 @@ class _WorkoutPlayerState extends State<WorkoutPlayer> {
         if (e.muscles.isNotEmpty) ...[
           const SizedBox(height: 10),
           MuscleChips(muscles: e.muscles),
+        ],
+        if (exerciseArt[e.id] case final art?) ...[
+          const SizedBox(height: 8),
+          Center(child: ExerciseIllustration(art: art, size: 210)),
         ],
         const SizedBox(height: 16),
         OutlinedCard(
